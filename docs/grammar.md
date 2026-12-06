@@ -705,7 +705,7 @@ SET: ASSIGN(LOAD_AVAIL=LOAD_AVAIL-1, TANKER_LEVEL=150)
 VAR 的 scope=ENTITY 写入当前实体
 VAR 的 scope=GLOBAL 写入共享/连续状态
 右侧是表达式或分布
-支持 UNFRM/RNORM/EXPON/EXP/ERLNG 抽样
+支持 UNFRM/RNORM/EXPON/EXP/ERLNG/TRIAG 抽样
 旧写法 ASSIGN(set={...}) 已移除
 ```
 
@@ -854,6 +854,7 @@ ALTER 三选一：resource / create / activity
 activity 必须是 duration 型，不能改 until 型活动
 覆盖值只属于当前运行，不写回 Model
 重复运行和 --replicas 不继承上一次 ALTER
+OPEN/CLOSE 是零耗时节点；执行后继续路由当前实体
 ```
 
 ### PREEMPT

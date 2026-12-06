@@ -1,6 +1,6 @@
 # Exercise 0608
 
-港口全回路练习入口。
+PERT 网络练习：并行分支、JOIN 合并、三角分布。
 
 ```bash
 cd helix

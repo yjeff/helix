@@ -477,7 +477,8 @@ class DiscreteRuntime:
                     f"{node.label}: CREATE 属性 {name} 列表长度不足")
             raw = values[index - 1].strip()
             if raw.upper().startswith(
-                    ("UNFRM(", "RNORM(", "EXPON(", "EXP(", "ERLNG(")):
+                    ("UNFRM(", "RNORM(", "EXPON(", "EXP(", "ERLNG(",
+                     "TRIAG(")):
                 value = self._sample(raw, node=node, key=f"attr:{name}")
             else:
                 value = Expression(
@@ -551,8 +552,12 @@ class DiscreteRuntime:
             self._preempt(node, entity)
         elif node.kind == "OPEN":
             self._open_gate(node)
+            self._route(entity, node.outgoing[0]
+                        if node.outgoing else None)
         elif node.kind == "CLOSE":
             self._close_gate(node)
+            self._route(entity, node.outgoing[0]
+                        if node.outgoing else None)
         elif node.kind == "TERMINATE":
             self._terminate(entity)
         else:
@@ -929,7 +934,7 @@ class DiscreteRuntime:
         for name, expression in args.items():
             upper = expression.strip().upper()
             if upper.startswith(("UNFRM(", "RNORM(", "EXPON(",
-                                 "EXP(", "ERLNG(")):
+                                 "EXP(", "ERLNG(", "TRIAG(")):
                 value = self._sample(
                     expression, namespace=label, key=f"assign:{name}")
             else:
@@ -1882,6 +1887,25 @@ class DiscreteRuntime:
             return stream.gauss(
                 self._sample_arg(args[0], entity, "RNORM mean"),
                 self._sample_arg(args[1], entity, "RNORM std"))
+        if upper.startswith("TRIAG("):
+            args = _split_top_level(text[6:-1])
+            if len(args) != 3:
+                raise HelixRuntimeError(
+                    "TRIAG 需要三个参数: min, mode, max")
+            low = self._sample_arg(args[0], entity, "TRIAG min")
+            mode = self._sample_arg(args[1], entity, "TRIAG mode")
+            high = self._sample_arg(args[2], entity, "TRIAG max")
+            if not (low <= mode <= high):
+                raise HelixRuntimeError(
+                    "TRIAG 要求 min <= mode <= max")
+            if high <= low:
+                return low
+            u = stream.random()
+            split = (mode - low) / (high - low)
+            if u < split:
+                return low + math.sqrt(u * (high - low) * (mode - low))
+            return high - math.sqrt(
+                (1.0 - u) * (high - low) * (high - mode))
         if upper.startswith("UNFRM("):
             args = _split_top_level(text[6:-1])
             return stream.uniform(

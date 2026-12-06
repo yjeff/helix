@@ -1020,6 +1020,7 @@ UNFRM
 RNORM
 EXPON / EXP
 ERLNG
+TRIAG
 ```
 
 旧写法已移除：

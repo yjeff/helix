@@ -38,6 +38,8 @@ class GateMetricTest(unittest.TestCase):
         self.assertAlmostEqual(
             result._metric("GATE.LIGHT1.MAX_WAIT"), 2.0)
         self.assertEqual(result._metric("GATE.LIGHT1.WAIT_COUNT"), 1.0)
+        # OPEN/CLOSE are zero-time nodes: the controller must continue.
+        self.assertEqual(result._metric("SYSTEM.TIME.COUNT"), 2.0)
 
     def test_gate_report_has_wait_columns(self):
         out = ROOT / "tests" / "_gate_report_tmp"
